@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>American Express</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        :root {
+            --azul:    #3b82f6;
+            --verde:   #10b981;
+            --naranja: #f59e0b;
+            --morado:  #8b5cf6;
+            --gris:    #6b7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 20px;
+            color: #374151;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            height: fit-content;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        .sidebar h2 {
+            margin: 0 0 20px 0;
+            font-size: 16px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 12px;
+        }
+        .filtro { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+        .filtro label { font-size: 13px; color: var(--gris); }
+        .filtro input[type=range] { width: 100%; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+        .chart-card h3 {
+            margin: 0 0 14px 0;
+            font-size: 11px;
+            color: var(--gris);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chart-box {
+            width: 100%;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas { max-width: 100%; max-height: 100%; }
+        svg    { width: 100%; height: 100%; }
+
+        .autores {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border-radius: 12px;
+            padding: 14px 24px;
+            margin-bottom: 20px;
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+        .autores .titulo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .autores .equipo {
+            display: flex;
+            gap: 32px;
+        }
+        .autores .autor {
+            text-align: center;
+            font-size: 13px;
+            color: #374151;
+        }
+        .autores .autor span {
+            display: block;
+            font-size: 11px;
+            color: var(--gris);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="autores">
+    <div class="titulo">American Express</div>
+    <div class="equipo">
+        <div class="autor">
+            David Peña Vega
+            <span>dpenavega</span>
+        </div>
+        <div class="autor">
+            Pablo Aguinaga Latasa
+            <span>paguinagala</span>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard">
+
+    <div class="sidebar">
+        <h2>Filtros</h2>
+        <div class="filtro">
+            <label>Edad Mínima: <b id="txt-min">18</b></label>
+            <input type="range" id="edad-min" min="18" max="80" value="18">
+        </div>
+        <div class="filtro">
+            <label>Edad Máxima: <b id="txt-max">80</b></label>
+            <input type="range" id="edad-max" min="18" max="80" value="80">
+        </div>
+    </div>
+
+    <div class="charts-grid">
+
+        <!-- David — gráficos 1 a 4 -->
+        <!-- Contenido reordenado 4→1→3→2, tecnología fija: Canvas, Chart.js, SVG, D3 -->
+
+        <div class="chart-card">
+            <h3>Métricas Funnel (Canvas - David)</h3>
+            <div class="chart-box"><canvas id="canvas-funnel"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Distribución por Género (Chart.js - David)</h3>
+            <div class="chart-box"><canvas id="chartjs-genero"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Top Provincias (SVG - David)</h3>
+            <div class="chart-box" id="svg-provincias"></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Suscripciones por Edad (D3.js - David)</h3>
+            <div class="chart-box" id="d3-suscripciones"></div>
+        </div>
+
+        <!-- Pablo — gráficos 5 a 8 -->
+        <!-- Contenido reordenado: 6→7→(nuevo donut)→8, tecnología fija: Canvas, Chart.js, SVG, D3 -->
+
+        <div class="chart-card">
+            <h3>Métodos de Pago (Canvas - Pablo)</h3>
+            <div class="chart-box"><canvas id="canvas-pie"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Uso Web vs App (Chart.js - Pablo)</h3>
+            <div class="chart-box"><canvas id="chartjs-entrega"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Clientes por Segmento (SVG - Pablo)</h3>
+            <div class="chart-box" id="svg-coste"></div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Pedidos por Estado (D3.js - Pablo)</h3>
+            <div class="chart-box" id="d3-estado"></div>
+        </div>
+
+    </div>
+</div>
+
+
+<script src="datos.js"></script>
+<script>
+"use strict";
+
+// Instancias de Chart.js — hay que destruirlas antes de redibujar
+let instGenero  = null;
+let instEntrega = null;
+
+
+// ─────────────────────────────────────────────────────────────
+//  FUNCIÓN PRINCIPAL
+// ─────────────────────────────────────────────────────────────
+function update() {
+
+    const minAge = document.getElementById('edad-min').value;
+    const maxAge = document.getElementById('edad-max').value;
+    document.getElementById('txt-min').innerText = minAge;
+    document.getElementById('txt-max').innerText = maxAge;
+
+    // Filtrar clientes por rango de edad
+    const clientes = miBaseDeDatos.Clientes.filter(c => c.Edad >= minAge && c.Edad <= maxAge);
+
+    // Obtener solo los pedidos de esos clientes
+    const ids     = new Set(clientes.map(c => c.CustomerID));
+    const pedidos = miBaseDeDatos.Pedidos.filter(p => ids.has(p.CustomerID));
+
+    // El funnel no se filtra por edad
+    const funnel = miBaseDeDatos.Funnel;
+
+    // ── David ──
+    drawCanvasFunnel(funnel);        // 1. Canvas   — métricas funnel (barras)
+    drawChartJSDonutGenero(clientes);// 2. Chart.js — donut de género con porcentajes
+    drawSVGProvincias(clientes);     // 3. SVG      — top provincias con ejes
+    drawD3Suscripciones(clientes);   // 4. D3       — suscripciones por edad con valores
+
+    // ── Pablo ──
+    drawCanvasPie(pedidos);          // 5. Canvas   — métodos de pago con ejes
+    drawChartJSDonutCanal(pedidos);  // 6. Chart.js — donut web vs app con porcentajes
+    drawSVGSegmento(clientes);       // 7. SVG      — clientes por segmento con ejes
+    drawD3Estado(pedidos);           // 8. D3       — pedidos por estado con valores
+}
+
+
+// ═════════════════════════════════════════════════════════════
+//  David — Gráficos 1 a 4
+// ═════════════════════════════════════════════════════════════
+
+// ── 1. CANVAS — Barras: Métricas Funnel ──────────────────────
+// Suma el campo Valor agrupado por Atributo y dibuja una barra por atributo
+function drawCanvasFunnel(funnel) {
+
+    const canvas  = document.getElementById('canvas-funnel');
+    const ctx     = canvas.getContext('2d');
+    canvas.width  = 400;
+    canvas.height = 240;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Sumar el campo Valor por Atributo: { "Usuarios": 1200, "Carritos": 800 ... }
+    const sumas = {};
+    for (const item of funnel) {
+        if (sumas[item.Atributo]) {
+            sumas[item.Atributo] = sumas[item.Atributo] + item.Valor;
+        } else {
+            sumas[item.Atributo] = item.Valor;
+        }
+    }
+
+    const entradas   = Object.entries(sumas).sort((a, b) => b[1] - a[1]);
+    const colores    = ["#8b5cf6", "#3b82f6", "#10b981", "#f59e0b"];
+    const maxValor   = entradas.length ? entradas[0][1] : 1;
+
+    const margenIzq  = 55;  // más espacio a la izquierda para el eje Y
+    const margenInf  = 50;
+    const margenSup  = 20;
+    const areaAncho  = canvas.width - margenIzq - 20;
+    const areaAlto   = canvas.height - margenInf - margenSup;
+    const anchoBarra = Math.floor(areaAncho / entradas.length) - 10;
+
+    // Línea del eje Y
+    ctx.strokeStyle = "#9ca3af";
+    ctx.lineWidth   = 1;
+    ctx.beginPath();
+    ctx.moveTo(margenIzq, margenSup);
+    ctx.lineTo(margenIzq, margenSup + areaAlto);
+    ctx.stroke();
+
+    // Ticks del eje Y: 0, mitad, máximo
+    const ticks = [0, Math.round(maxValor / 2), maxValor];
+    for (const tick of ticks) {
+        const yTick = margenSup + areaAlto - (tick / maxValor) * areaAlto;
+
+        // Línea de guía horizontal
+        ctx.strokeStyle = "#e5e7eb";
+        ctx.beginPath();
+        ctx.moveTo(margenIzq, yTick);
+        ctx.lineTo(canvas.width - 10, yTick);
+        ctx.stroke();
+
+        // Etiqueta del tick
+        ctx.fillStyle  = "#6b7280";
+        ctx.font       = "10px sans-serif";
+        ctx.textAlign  = "right";
+        ctx.fillText(tick.toLocaleString('es-ES'), margenIzq - 6, yTick + 4);
+    }
+
+    // Barras y etiquetas
+    for (let i = 0; i < entradas.length; i++) {
+        const [etiqueta, valor] = entradas[i];
+        const altoRect = (valor / maxValor) * areaAlto;
+        const x = margenIzq + i * (anchoBarra + 10);
+        const y = margenSup + areaAlto - altoRect;
+
+        // Barra
+        ctx.fillStyle = colores[i % colores.length];
+        ctx.beginPath();
+        ctx.roundRect(x, y, anchoBarra, altoRect, [4, 4, 0, 0]);
+        ctx.fill();
+
+        // Valor encima de la barra
+        ctx.fillStyle  = "#374151";
+        ctx.font       = "bold 10px sans-serif";
+        ctx.textAlign  = "center";
+        ctx.fillText(valor.toLocaleString('es-ES'), x + anchoBarra / 2, y - 6);
+
+        // Etiqueta debajo del eje X
+        ctx.fillStyle = "#6b7280";
+        ctx.font      = "10px sans-serif";
+        ctx.fillText(etiqueta, x + anchoBarra / 2, canvas.height - margenInf + 16);
+    }
+
+    // Línea del eje X
+    ctx.strokeStyle = "#9ca3af";
+    ctx.lineWidth   = 1;
+    ctx.beginPath();
+    ctx.moveTo(margenIzq, margenSup + areaAlto);
+    ctx.lineTo(canvas.width - 10, margenSup + areaAlto);
+    ctx.stroke();
+}
+
+
+// ── 2. CHART.JS — Donut: Distribución por género ─────────────
+// Cuenta clientes por Genero y dibuja un donut con porcentajes en el tooltip
+function drawChartJSDonutGenero(clientes) {
+
+    if (instGenero) instGenero.destroy();
+
+    // Contar clientes por género: { "Hombre": 300, "Mujer": 280 ... }
+    const conteo = {};
+    for (const c of clientes) {
+        if (conteo[c.Genero]) {
+            conteo[c.Genero] = conteo[c.Genero] + 1;
+        } else {
+            conteo[c.Genero] = 1;
+        }
+    }
+
+    const total = clientes.length || 1;
+
+    instGenero = new Chart(document.getElementById('chartjs-genero'), {
+        type: 'doughnut',
+        data: {
+            labels:   Object.keys(conteo),
+            datasets: [{
+                data:            Object.values(conteo),
+                backgroundColor: ["#ec4899", "#3b82f6", "#10b981"],
+            }],
+        },
+        options: {
+            responsive:          true,
+            maintainAspectRatio: false,
+            plugins: {
+                // Mostrar porcentaje y valor absoluto en el tooltip al pasar el ratón
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const pct = ((ctx.raw / total) * 100).toFixed(1);
+                            return ` ${ctx.label}: ${ctx.raw} (${pct}%)`;
+                        }
+                    }
+                },
+                // Mostrar porcentaje directamente en la leyenda
+                legend: {
+                    labels: {
+                        generateLabels: chart => {
+                            return Object.entries(conteo).map(([genero, valor], i) => ({
+                                text:        `${genero}: ${((valor / total) * 100).toFixed(1)}%`,
+                                fillStyle:   ["#ec4899", "#3b82f6", "#10b981"][i],
+                                index:       i,
+                            }));
+                        }
+                    }
+                }
+            },
+        },
+    });
+}
+
+
+// ── 3. SVG — Barras horizontales: Top 5 provincias ───────────
+// Cuenta clientes por Provincia, pinta las 5 más frecuentes con ejes
+function drawSVGProvincias(clientes) {
+
+    // Contar clientes por provincia
+    const conteo = {};
+    for (const c of clientes) {
+        if (conteo[c.Provincia]) {
+            conteo[c.Provincia] = conteo[c.Provincia] + 1;
+        } else {
+            conteo[c.Provincia] = 1;
+        }
+    }
+
+    const top5   = Object.entries(conteo).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const maxVal = top5.length ? top5[0][1] : 1;
+
+    // Ticks del eje X: 0, mitad, máximo
+    const tickMitad = Math.round(maxVal / 2);
+    const xMitad    = 100 + (tickMitad / maxVal) * 220;
+    const xMax      = 100 + 220;
+    const ejeX = `
+        <line x1="100" y1="185" x2="320" y2="185" stroke="#9ca3af" stroke-width="1"/>
+        <text x="100"     y="198" text-anchor="middle" font-size="10" fill="#6b7280">0</text>
+        <text x="${xMitad}" y="198" text-anchor="middle" font-size="10" fill="#6b7280">${tickMitad}</text>
+        <text x="${xMax}"   y="198" text-anchor="middle" font-size="10" fill="#6b7280">${maxVal}</text>
+    `;
+
+    let filas = '';
+    for (let i = 0; i < top5.length; i++) {
+        const provincia  = top5[i][0];
+        const cantidad   = top5[i][1];
+        const anchoBarra = (cantidad / maxVal) * 220;
+        const y = 28 + i * 32;
+        filas += `
+            <text x="95"                y="${y}"      text-anchor="end"  font-size="11" fill="#6b7280">${provincia}</text>
+            <rect  x="100"              y="${y - 12}" width="${anchoBarra}" height="16" fill="#10b981" rx="3" />
+            <text x="${108+anchoBarra}"  y="${y}"      font-size="11" font-weight="bold" fill="#374151">${cantidad}</text>
+        `;
+    }
+
+    document.getElementById('svg-provincias').innerHTML = `<svg viewBox="0 0 400 205">${filas}${ejeX}</svg>`;
+}
+
+
+// ── 4. D3.JS — Barras apiladas: Suscripciones por Edad ───────
+// Para cada edad, apila cuántos clientes son Estándar y cuántos Prime
+// Muestra el total encima de cada barra apilada
+function drawD3Suscripciones(clientes) {
+
+    const contenedor = d3.select("#d3-suscripciones");
+    contenedor.selectAll("*").remove();
+
+    // Agrupar por edad y tipo de suscripción: { 25: { Estándar: 5, Prime: 3 }, ... }
+    const porEdad = {};
+    for (const c of clientes) {
+        if (!porEdad[c.Edad]) porEdad[c.Edad] = { Estándar: 0, Prime: 0 };
+        if (porEdad[c.Edad][c.TipoSuscripcion] !== undefined) {
+            porEdad[c.Edad][c.TipoSuscripcion] = porEdad[c.Edad][c.TipoSuscripcion] + 1;
+        }
+    }
+
+    const edades  = Object.keys(porEdad).map(Number).sort((a, b) => a - b);
+    const tipos   = ["Estándar", "Prime"];
+    const colores = { "Estándar": "#3b82f6", "Prime": "#10b981" };
+
+    const W     = 400, H     = 200;
+    const top   = 30,  right = 10, bottom = 30, left = 35;
+    const plotW = W - left - right;
+    const plotH = H - top  - bottom;
+
+    // Máximo total de clientes en una misma edad
+    let maxTotal = 1;
+    for (const edad of edades) {
+        const total = porEdad[edad].Estándar + porEdad[edad].Prime;
+        if (total > maxTotal) maxTotal = total;
+    }
+
+    const svg = contenedor.append("svg").attr("viewBox", `0 0 ${W} ${H}`);
+    const g   = svg.append("g").attr("transform", `translate(${left}, ${top})`);
+
+    const escalaX = d3.scaleBand().domain(edades).range([0, plotW]).padding(0.1);
+    const escalaY = d3.scaleLinear().domain([0, maxTotal]).range([plotH, 0]);
+
+    // Eje X (una marca cada 5 edades para no saturar)
+    g.append("g").attr("transform", `translate(0, ${plotH})`)
+        .call(d3.axisBottom(escalaX).tickValues(edades.filter((e, i) => i % 5 === 0)))
+        .selectAll("text").style("font-size", "9px").style("fill", "#6b7280");
+
+    // Eje Y
+    g.append("g")
+        .call(d3.axisLeft(escalaY).ticks(4))
+        .selectAll("text").style("font-size", "9px").style("fill", "#6b7280");
+
+    // Barras apiladas: Estándar abajo, Prime encima
+    for (const tipo of tipos) {
+        const acumulado = {};
+        for (const edad of edades) {
+            acumulado[edad] = tipo === "Prime" ? porEdad[edad].Estándar : 0;
+        }
+
+        g.selectAll(`rect.${tipo}`)
+            .data(edades)
+            .enter()
+            .append("rect")
+            .attr("x",      e => escalaX(e))
+            .attr("y",      e => escalaY(acumulado[e] + porEdad[e][tipo]))
+            .attr("width",  escalaX.bandwidth())
+            .attr("height", e => plotH - escalaY(porEdad[e][tipo]))
+            .attr("fill",   colores[tipo])
+            .attr("rx",     1);
+    }
+
+    // Total encima de cada barra (solo si hay espacio — bandwidth > 4px)
+    if (escalaX.bandwidth() > 4) {
+        g.selectAll("text.total")
+            .data(edades)
+            .enter()
+            .append("text")
+            .attr("class",       "total")
+            .attr("x",           e => escalaX(e) + escalaX.bandwidth() / 2)
+            .attr("y",           e => escalaY(porEdad[e].Estándar + porEdad[e].Prime) - 2)
+            .attr("text-anchor", "middle")
+            .style("font-size",  "8px")
+            .style("fill",       "#374151")
+            .text(e => {
+                const t = porEdad[e].Estándar + porEdad[e].Prime;
+                return t > 0 ? t : '';
+            });
+    }
+
+    // Leyenda
+    let lx = left;
+    for (const tipo of tipos) {
+        svg.append("rect").attr("x", lx).attr("y", 4).attr("width", 10).attr("height", 10).attr("fill", colores[tipo]);
+        svg.append("text").attr("x", lx + 13).attr("y", 13).style("font-size", "10px").style("fill", "#374151").text(tipo);
+        lx += 80;
+    }
+}
+
+
+// ═════════════════════════════════════════════════════════════
+//  Pablo — Gráficos 5 a 8
+// ═════════════════════════════════════════════════════════════
+
+// ── 5. CANVAS — Barras: Métodos de pago ──────────────────────
+function drawCanvasPie(pedidos) {
+
+    const canvas  = document.getElementById('canvas-pie');    // coge el elemento canvas del HTML
+    const ctx     = canvas.getContext('2d');                   // obtiene la herramienta de dibujo 2D
+    canvas.width  = 400;                                       // fija el ancho del canvas en píxeles
+    canvas.height = 240;                                       // fija el alto del canvas en píxeles
+    ctx.clearRect(0, 0, canvas.width, canvas.height);         // borra todo lo que hubiera dibujado antes
+
+    const conteo = {};                                         // objeto vacío donde guardaremos cuántos pedidos hay por método
+    for (const p of pedidos) {                                 // recorre cada pedido
+        const metodo = p.MetodoPago;                           // extrae el método de pago del pedido
+        if (conteo[metodo]) {                                  // si ya habíamos visto ese método antes
+            conteo[metodo] = conteo[metodo] + 1;              // le suma 1 al contador
+        } else {                                               // si es la primera vez que aparece
+            conteo[metodo] = 1;                               // lo inicializa a 1
+        }
+    }
+
+    const colores  = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444"];  // colores para cada barra
+    const entradas = Object.entries(conteo);                   // convierte el objeto en array de pares [método, cantidad]
+    const maxValor = Math.max(...entradas.map(e => e[1]));    // obtiene el valor más alto para calcular la escala
+
+    const margenIzquierda = 55;                                // espacio a la izquierda para las etiquetas del eje Y
+    const margenInferior  = 50;                                // espacio abajo para las etiquetas del eje X
+    const margenSuperior  = 20;                                // espacio arriba para que las barras no toquen el borde
+    const anchoArea       = canvas.width - margenIzquierda - 20;   // ancho real donde se dibujan las barras
+    const altoArea        = canvas.height - margenInferior - margenSuperior;  // alto real donde se dibujan las barras
+    const anchoBarra      = Math.floor(anchoArea / entradas.length) - 10;    // ancho de cada barra repartiendo el espacio disponible
+
+    ctx.strokeStyle = "#9ca3af";                               // color gris para la línea del eje Y
+    ctx.lineWidth   = 1;                                       // grosor de la línea
+    ctx.beginPath();                                           // empieza a trazar un camino nuevo
+    ctx.moveTo(margenIzquierda, margenSuperior);              // coloca el lápiz en la parte de arriba del eje Y
+    ctx.lineTo(margenIzquierda, margenSuperior + altoArea);   // traza una línea hacia abajo
+    ctx.stroke();                                              // dibuja la línea en el canvas
+
+    const ticks = [0, Math.round(maxValor / 2), maxValor];   // los tres valores que aparecerán en el eje Y: 0, mitad y máximo
+    for (const tick of ticks) {                               // recorre cada valor del eje Y
+        const yTick = margenSuperior + altoArea - (tick / maxValor) * altoArea;  // convierte el valor a píxeles (invertido porque Y=0 es arriba)
+
+        ctx.strokeStyle = "#e5e7eb";                          // color gris claro para la línea de guía horizontal
+        ctx.beginPath();                                       // empieza un nuevo camino
+        ctx.moveTo(margenIzquierda, yTick);                   // coloca el lápiz en el eje Y a la altura del tick
+        ctx.lineTo(canvas.width - 10, yTick);                 // traza la línea horizontal hasta el borde derecho
+        ctx.stroke();                                          // dibuja la línea
+
+        ctx.fillStyle  = "#6b7280";                           // color gris para el texto del tick
+        ctx.font       = "10px sans-serif";                   // tamaño y fuente del texto
+        ctx.textAlign  = "right";                             // el texto se alinea a la derecha del punto indicado
+        ctx.fillText(tick, margenIzquierda - 6, yTick + 4);  // escribe el número a la izquierda del eje Y
+    }
+
+    for (let i = 0; i < entradas.length; i++) {              // recorre cada método de pago para dibujar su barra
+        const [etiqueta, valor] = entradas[i];                // extrae el nombre y el valor de cada entrada
+        const altoBarra = (valor / maxValor) * altoArea;      // calcula el alto de la barra proporcionalmente al máximo
+        const x = margenIzquierda + i * (anchoBarra + 10);   // calcula la posición X de cada barra
+        const y = margenSuperior + altoArea - altoBarra;      // calcula la posición Y del tope de la barra (invertido)
+
+        ctx.fillStyle = colores[i % colores.length];          // asigna un color de la lista, volviendo al primero si se acaban
+        ctx.beginPath();                                       // empieza el trazado de la barra
+        ctx.roundRect(x, y, anchoBarra, altoBarra, [4, 4, 0, 0]);  // dibuja un rectángulo con las esquinas superiores redondeadas
+        ctx.fill();                                            // rellena la barra con el color elegido
+
+        ctx.fillStyle  = "#374151";                           // color oscuro para el número encima de la barra
+        ctx.font       = "bold 11px sans-serif";              // texto en negrita
+        ctx.textAlign  = "center";                            // centra el texto respecto al punto X
+        ctx.fillText(valor, x + anchoBarra / 2, y - 6);      // escribe el valor numérico encima de la barra
+
+        ctx.fillStyle = "#6b7280";                            // color gris para la etiqueta debajo
+        ctx.font      = "10px sans-serif";                    // tamaño normal para la etiqueta
+        ctx.fillText(etiqueta, x + anchoBarra / 2, canvas.height - margenInferior + 16);  // escribe el nombre del método debajo del eje X
+    }
+
+    ctx.strokeStyle = "#9ca3af";                              // color gris para la línea del eje X
+    ctx.lineWidth   = 1;                                      // grosor de la línea
+    ctx.beginPath();                                          // empieza un nuevo camino
+    ctx.moveTo(margenIzquierda, margenSuperior + altoArea);  // coloca el lápiz al inicio del eje X
+    ctx.lineTo(canvas.width - 10, margenSuperior + altoArea); // traza la línea hasta el borde derecho
+    ctx.stroke();                                             // dibuja la línea del eje X
+}
+
+
+// ── 6. CHART.JS — Donut: Uso Web vs App ──────────────────────
+function drawChartJSDonutCanal(pedidos) {
+
+    if (instEntrega) instEntrega.destroy();                   // si ya existía un gráfico anterior lo destruye para evitar duplicados
+
+    const conteo = {};                                        // objeto vacío para contar pedidos por canal
+    for (const p of pedidos) {                               // recorre cada pedido
+        const canal = p.CanalCompra;                         // extrae el canal de compra del pedido
+        if (conteo[canal]) {                                 // si ya habíamos visto ese canal
+            conteo[canal] = conteo[canal] + 1;              // le suma 1
+        } else {                                             // si es la primera vez
+            conteo[canal] = 1;                              // lo inicializa a 1
+        }
+    }
+
+    const totalPedidos = pedidos.length || 1;               // total de pedidos para calcular porcentajes, mínimo 1 para evitar dividir entre 0
+    instEntrega = new Chart(document.getElementById('chartjs-entrega'), {  // crea el gráfico dentro del canvas con id chartjs-entrega
+        type: 'doughnut',                                   // tipo de gráfico: donut (rosquilla)
+        data: {
+            labels:   Object.keys(conteo),                  // extrae solo los nombres de los canales: ["Web", "App", "Tienda"]
+            datasets: [{
+                data:            Object.values(conteo),     // extrae solo los valores numéricos: [340, 210, 150] — Chart.js los empareja con los labels por posición
+                backgroundColor: ["#f59e0b", "#8b5cf6", "#3b82f6"],  // colores de cada sector
+            }],
+        },
+        options: {
+            responsive:          true,                      // el gráfico se adapta al tamaño del contenedor
+            maintainAspectRatio: false,                     // no mantiene proporción fija, ocupa el espacio disponible
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {                     // función que personaliza el texto del tooltip al hacer hover
+                            const porcentaje = ((ctx.raw / totalPedidos) * 100).toFixed(1);  // calcula el porcentaje con 1 decimal
+                            return ` ${ctx.label}: ${ctx.raw} (${porcentaje}%)`;             // devuelve el texto que aparecerá
+                        }
+                    }
+                },
+                legend: {
+                    labels: {
+                        generateLabels: chart => {          // función que personaliza las etiquetas de la leyenda
+                            return Object.entries(conteo).map(([canal, valor], i) => ({     // recorre cada canal y devuelve un objeto con el texto, color e índice que Chart.js necesita para pintar la leyenda
+                                text:      `${canal}: ${((valor / totalPedidos) * 100).toFixed(1)}%`,  // texto con porcentaje
+                                fillStyle: ["#f59e0b", "#8b5cf6", "#3b82f6"][i],           // color del cuadradito de la leyenda
+                                index:     i,               // índice para que Chart.js sepa a qué sector corresponde
+                            }));
+                        }
+                    }
+                }
+            },
+        },
+    });
+}
+
+
+// ── 7. SVG — Barras horizontales: Clientes por Segmento ──────
+function drawSVGSegmento(clientes) {
+
+    const conteo = {};                                        // objeto vacío para contar clientes por segmento
+    for (const c of clientes) {                              // recorre cada cliente
+        const segmento = c.SegmentoCliente || "Desconocido"; // extrae el segmento, o "Desconocido" si no tiene
+        if (conteo[segmento]) {                              // si ya habíamos visto ese segmento
+            conteo[segmento] = conteo[segmento] + 1;        // le suma 1
+        } else {                                             // si es la primera vez
+            conteo[segmento] = 1;                           // lo inicializa a 1
+        }
+    }
+
+    const datos    = Object.entries(conteo).sort((a, b) => b[1] - a[1]);  // convierte a array y ordena de mayor a menor
+    const maxValor = datos.length ? datos[0][1] : 1;        // el valor más alto (el primero tras ordenar), mínimo 1
+    const colores  = ["#3b82f6", "#f59e0b", "#10b981", "#8b5cf6", "#ef4444"];  // colores para cada barra
+
+    const tickMitad = Math.round(maxValor / 2);             // valor del tick del medio del eje X
+    const xMitad    = 100 + (tickMitad / maxValor) * 220;  // posición en píxeles del tick del medio
+    const xMaximo   = 100 + 220;                            // posición en píxeles del tick máximo (siempre al final de las barras)
+    const yEjeX     = 20 + datos.length * 35;              // posición vertical del eje X (debajo de todas las barras)
+
+    const ejeX = `
+        <line x1="100" y1="${yEjeX}" x2="320" y2="${yEjeX}" stroke="#9ca3af" stroke-width="1"/>
+        <text x="100"        y="${yEjeX + 8}" text-anchor="middle" font-size="10" fill="#6b7280">0</text>
+        <text x="${xMitad}"  y="${yEjeX + 8}" text-anchor="middle" font-size="10" fill="#6b7280">${tickMitad}</text>
+        <text x="${xMaximo}" y="${yEjeX + 8}" text-anchor="middle" font-size="10" fill="#6b7280">${maxValor}</text>
+    `;                                                       // string SVG con la línea del eje X y sus tres etiquetas: 0, mitad y máximo
+
+    let filas = '';                                          // string vacío donde iremos acumulando el SVG de cada barra
+    for (let i = 0; i < datos.length; i++) {                // recorre cada segmento
+        const segmento   = datos[i][0];                     // nombre del segmento
+        const cantidad   = datos[i][1];                     // número de clientes de ese segmento
+        const anchoBarra = (cantidad / maxValor) * 220;     // ancho de la barra proporcional al máximo (máximo = 220px)
+        const y          = 28 + i * 35;                     // posición vertical de cada fila, separadas 35px entre sí
+        filas += `
+            <text x="95"                y="${y}"      text-anchor="end"  font-size="11" fill="#6b7280">${segmento}</text>
+            <rect  x="100"              y="${y - 14}" width="${anchoBarra}" height="18" fill="${colores[i % colores.length]}" rx="3" />
+            <text x="${108+anchoBarra}"  y="${y}"      font-size="11" font-weight="bold" fill="#374151">${cantidad}</text>
+        `;                                                   // añade: etiqueta izquierda + barra + valor a la derecha
+    }
+
+    const alturaTotal = 30 + datos.length * 35;            // altura total del SVG según el número de barras
+    document.getElementById('svg-coste').innerHTML = `<svg viewBox="0 0 400 ${alturaTotal}">${filas}${ejeX}</svg>`;  // inyecta el SVG completo en el div
+}
+
+
+// ── 8. D3.JS — Barras verticales: Pedidos por estado ─────────
+function drawD3Estado(pedidos) {
+
+    const contenedor = d3.select("#d3-estado");             // selecciona el div donde se dibujará el gráfico
+    contenedor.selectAll("*").remove();                     // borra todo lo que hubiera dentro para redibujar desde cero
+
+    const conteo = {};                                      // objeto vacío para contar pedidos por estado
+    for (const p of pedidos) {                             // recorre cada pedido
+        const estado = p.EstadoPedido;                     // extrae el estado del pedido
+        if (conteo[estado]) {                              // si ya habíamos visto ese estado
+            conteo[estado] = conteo[estado] + 1;          // le suma 1
+        } else {                                           // si es la primera vez
+            conteo[estado] = 1;                           // lo inicializa a 1
+        }
+    }
+
+    const datos = Object.entries(conteo).sort((a, b) => b[1] - a[1]);  // convierte a array y ordena de mayor a menor
+
+    const anchoTotal      = 400;                           // ancho total del SVG en unidades internas
+    const altoTotal       = 200;                           // alto total del SVG en unidades internas
+    const margenSuperior  = 20;                            // espacio arriba para que las barras no toquen el borde
+    const margenDerecho   = 20;                            // espacio a la derecha para que no se corte nada
+    const margenInferior  = 50;                            // espacio abajo para las etiquetas del eje X
+    const margenIzquierdo = 40;                            // espacio a la izquierda para las etiquetas del eje Y
+    const anchoPlot       = anchoTotal - margenIzquierdo - margenDerecho;   // ancho real donde se dibujan las barras
+    const altoPlot        = altoTotal  - margenSuperior  - margenInferior;  // alto real donde se dibujan las barras
+
+    const svg = contenedor.append("svg").attr("viewBox", `0 0 ${anchoTotal} ${altoTotal}`);  // crea el SVG con su sistema de coordenadas interno
+    const g   = svg.append("g").attr("transform", `translate(${margenIzquierdo}, ${margenSuperior})`);  // crea un grupo desplazado por los márgenes
+
+    const escalaX = d3.scaleBand()                         // crea una escala para distribuir las categorías horizontalmente
+        .domain(datos.map(d => d[0]))                      // las categorías posibles son los nombres de los estados
+        .range([0, anchoPlot])                             // se distribuyen entre 0 y el ancho disponible
+        .padding(0.35);                                    // 35% de espacio entre barras
+
+    const escalaY = d3.scaleLinear()                       // crea una escala numérica continua para el eje Y
+        .domain([0, d3.max(datos, d => d[1]) || 1])       // va de 0 al valor máximo de pedidos
+        .range([altoPlot, 0]);                             // invertido: abajo=altoPlot, arriba=0 (porque en SVG Y=0 es arriba)
+
+    g.append("g")                                          // crea un grupo para el eje X
+        .attr("transform", `translate(0, ${altoPlot})`)   // lo desplaza hacia abajo hasta el fondo del área de plot
+        .call(d3.axisBottom(escalaX))                      // genera automáticamente el eje X con líneas y etiquetas
+        .selectAll("text")                                 // selecciona todas las etiquetas del eje
+        .style("font-size", "10px")                        // tamaño del texto
+        .style("fill", "#6b7280");                         // color gris del texto
+
+    g.append("g")                                          // crea un grupo para el eje Y
+        .call(d3.axisLeft(escalaY).ticks())               // genera automáticamente el eje Y con aproximadamente 4 marcas
+        .selectAll("text")                                 // selecciona todas las etiquetas del eje
+        .style("font-size", "10px")                        // tamaño del texto
+        .style("fill", "#6b7280");                         // color gris del texto
+
+    g.selectAll("rect")                                    // selecciona todos los rect existentes (ninguno aún)
+        .data(datos)                                       // vincula el array de datos
+        .enter()                                           // obtiene los datos que no tienen rect todavía (todos)
+        .append("rect")                                    // crea un rect por cada dato
+        .attr("x",      d => escalaX(d[0]))               // posición X según el nombre del estado
+        .attr("y",      d => escalaY(d[1]))               // posición Y del tope de la barra según el valor
+        .attr("width",  escalaX.bandwidth())               // ancho calculado automáticamente por scaleBand
+        .attr("height", d => altoPlot - escalaY(d[1]))    // alto de la barra: distancia desde el fondo hasta el tope
+        .attr("fill",   "#8b5cf6")                        // color morado para todas las barras
+        .attr("rx",     4);                               // esquinas redondeadas de 4px
+
+    g.selectAll("text.val")                               // selecciona los textos con clase val (ninguno aún)
+        .data(datos)                                       // vincula el array de datos
+        .enter()                                           // obtiene los datos sin texto todavía (todos)
+        .append("text")                                    // crea un texto por cada dato
+        .attr("class",        "val")                      // clase val para distinguirlos de los textos de los ejes
+        .attr("x",            d => escalaX(d[0]) + escalaX.bandwidth() / 2)  // centro horizontal de la barra
+        .attr("y",            d => escalaY(d[1]) - 4)    // 4px por encima del tope de la barra
+        .attr("text-anchor",  "middle")                   // centra el texto respecto al punto x
+        .style("font-size",   "10px")                     // tamaño del texto
+        .style("font-weight", "bold")                     // negrita
+        .style("fill",        "#374151")                  // color oscuro
+        .text(d => d[1]);                                 // escribe el valor numérico de cada barra
+}
+
+
+// ─────────────────────────────────────────────────────────────
+//  INICIALIZACIÓN
+// ─────────────────────────────────────────────────────────────
+
+document.getElementById('edad-min').addEventListener('input', update);
+document.getElementById('edad-max').addEventListener('input', update);
+update();
+</script>
+</body>
+</html>
